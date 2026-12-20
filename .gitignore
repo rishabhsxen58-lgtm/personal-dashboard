@@ -1,0 +1,44 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+*.secrets
+secrets/
+
+# Dependencies and local build tooling
+node_modules/
+.netlify/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+
+# Logs, temporary files, and generated test output
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+coverage/
+test-results/
+playwright-report/
+.nyc_output/
+__screenshots__/
+
+# Local exports, backups, and private data
+/backups/
+/private-data/
+/local-data/
+/daymark-backup-*.json
+*.backup.json
+*.sqlite
+*.sqlite3
+*.db

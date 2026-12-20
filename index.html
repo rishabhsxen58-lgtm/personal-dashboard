@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="A private, offline-ready personal productivity dashboard.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src blob:; worker-src 'self'; manifest-src 'self'">
+  <title>Personal Dashboard</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#overview" aria-label="Personal Dashboard home">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span class="brand-name">Daymark</span>
+      </a>
+      <div class="profile-brief">
+        <span class="avatar" id="profileAvatar">Y</span>
+        <span class="profile-brief-text"><strong id="profileName">Your dashboard</strong><small>Personal space</small></span>
+      </div>
+      <nav class="nav-links">
+        <a class="nav-link active" href="#overview" data-view="overview"><span aria-hidden="true">◫</span> Overview</a>
+        <a class="nav-link" href="#tasks" data-view="tasks"><span aria-hidden="true">✓</span> Tasks <span class="nav-count" id="navTaskCount">0</span></a>
+        <a class="nav-link" href="#notes" data-view="notes"><span aria-hidden="true">▤</span> Notes</a>
+        <a class="nav-link" href="#docs" data-view="docs"><span aria-hidden="true">▣</span> Docs</a>
+        <a class="nav-link" href="#study" data-view="study"><span aria-hidden="true">◷</span> Study</a>
+        <a class="nav-link" href="#calendar" data-view="calendar"><span aria-hidden="true">▦</span> Calendar</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-link" type="button" data-action="open-settings"><span aria-hidden="true">⚙</span> Settings</button>
+        <p class="privacy-note"><span class="status-dot"></span> Your data stays on this device</p>
+        <small class="app-version">Daymark · Offline ready</small>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button sidebar-toggle" type="button" data-action="toggle-sidebar" aria-label="Collapse sidebar" aria-expanded="true">☰</button>
+          <div class="breadcrumb"><span id="currentSection">Overview</span><span class="breadcrumb-divider">/</span><span id="todayLabel"></span></div>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-button" type="button" data-action="open-settings" aria-label="Open preferences" title="Preferences">⚙</button>
+          <button class="icon-button theme-toggle" type="button" data-action="toggle-theme" aria-label="Change theme" title="Theme: Light">◐<span id="themeModeLabel">Light</span></button>
+          <button class="button button-primary button-small" type="button" data-action="new-task">＋ <span>New task</span></button>
+        </div>
+      </header>
+
+      <section class="view-panel active" id="view-overview" aria-labelledby="welcomeTitle">
+        <div class="welcome-row">
+          <div><p class="eyebrow" id="welcomeDate"></p><h1 id="welcomeTitle">Good day</h1><p class="muted">A little progress adds up. Let’s make today count.</p></div>
+          <div class="clock-card"><span class="clock-icon" aria-hidden="true">◷</span><div><strong id="liveClock">--:--:--</strong><small>Local time</small></div></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-icon violet">✓</span><div><p>Tasks completed</p><strong id="overviewCompleted">0</strong><small id="overviewTaskMeta">0 open tasks</small></div></article>
+          <article class="stat-card"><span class="stat-icon amber">◷</span><div><p>Study today</p><strong id="overviewStudy">0m</strong><small id="overviewStudyMeta">Daily goal: 60m</small></div></article>
+          <article class="stat-card"><span class="stat-icon green">▤</span><div><p>Notes created</p><strong id="overviewNotes">0</strong><small>Saved on this device</small></div></article>
+          <article class="stat-card"><span class="stat-icon blue">⚑</span><div><p>Current streak</p><strong id="overviewStreak">0 days</strong><small>Study days in a row</small></div></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h2>Weekly focus</h2><p class="muted">Study time by day</p></div><span class="chart-badge">This week</span></div>
+            <canvas id="weeklyChart" class="chart-canvas" height="210" aria-label="Study time chart for the last seven days"></canvas>
+          </article>
+          <article class="panel chart-panel">
+            <div class="panel-heading"><div><h2>Task completion</h2><p class="muted">Your last seven days</p></div><span class="chart-badge">Completed</span></div>
+            <canvas id="taskChart" class="chart-canvas" height="210" aria-label="Tasks completed chart for the last seven days"></canvas>
+          </article>
+          <article class="panel upcoming-panel">
+            <div class="panel-heading"><div><h2>Deadlines</h2><p class="muted">Open tasks due soon</p></div><button class="text-button" type="button" data-action="navigate" data-target="tasks">View all</button></div>
+            <div id="upcomingList" class="compact-list"></div>
+          </article>
+          <article class="panel quote-panel">
+            <div class="quote-mark" aria-hidden="true">“</div><p id="dailyQuote"></p><small>— A thought for today</small>
+          </article>
+          <article class="panel overview-list-panel">
+            <div class="panel-heading"><div><h2>Agenda</h2><p class="muted">Events and due tasks for the next seven days</p></div><button class="text-button" type="button" data-action="navigate" data-target="calendar">Calendar</button></div>
+            <div id="agendaList" class="compact-list"></div>
+          </article>
+          <article class="panel overview-list-panel">
+            <div class="panel-heading"><div><h2>Recent notes</h2><p class="muted">Recently edited on this device</p></div><button class="text-button" type="button" data-action="navigate" data-target="notes">All notes</button></div>
+            <div id="recentNotesList" class="compact-list"></div>
+          </article>
+          <article class="panel overview-list-panel">
+            <div class="panel-heading"><div><h2>Recent documents</h2><p class="muted">Stored in this browser</p></div><button class="text-button" type="button" data-action="navigate" data-target="docs">All documents</button></div>
+            <div id="recentDocsList" class="compact-list"></div>
+          </article>
+        </div>
+        <div class="quick-actions">
+          <button class="quick-action" type="button" data-action="new-task"><span>＋</span><strong>Add a task</strong><small>Capture a next step</small></button>
+          <button class="quick-action" type="button" data-action="new-note"><span>▤</span><strong>Write a note</strong><small>Save an idea</small></button>
+          <button class="quick-action" type="button" data-action="navigate" data-target="study"><span>◷</span><strong>Start studying</strong><small>Focus on one subject</small></button>
+          <button class="quick-action" type="button" data-action="navigate" data-target="calendar"><span>▦</span><strong>Open calendar</strong><small>See your schedule</small></button>
+        </div>
+      </section>
+
+      <section class="view-panel" id="view-tasks" aria-labelledby="tasksTitle" hidden>
+        <div class="page-heading"><div><p class="eyebrow">Plan, prioritize, finish</p><h1 id="tasksTitle">Tasks</h1><p class="muted">Keep your next steps clear and manageable.</p></div><button class="button button-primary" type="button" data-action="new-task">＋ Add task</button></div>
+        <div class="task-stats-row">
+          <div class="mini-stat"><span>All tasks</span><strong id="taskStatAll">0</strong></div><div class="mini-stat"><span>To do</span><strong id="taskStatOpen">0</strong></div><div class="mini-stat"><span>Completed</span><strong id="taskStatDone">0</strong></div><div class="mini-stat"><span>Overdue</span><strong id="taskStatOverdue">0</strong></div>
+        </div>
+        <article class="panel">
+          <div class="toolbar task-toolbar">
+            <label class="search-field"><span aria-hidden="true">⌕</span><input id="taskSearch" type="search" placeholder="Search tasks" aria-label="Search tasks"></label>
+            <select id="taskStatusFilter" aria-label="Filter by completion"><option value="all">All status</option><option value="open">To do</option><option value="done">Completed</option></select>
+            <select id="taskPriorityFilter" aria-label="Filter by priority"><option value="all">All priorities</option><option value="High">High</option><option value="Med">Medium</option><option value="Low">Low</option></select>
+            <select id="taskSort" aria-label="Sort tasks"><option value="due">Sort: due date</option><option value="priority">Sort: priority</option><option value="created">Sort: newest</option><option value="title">Sort: title</option></select>
+          </div>
+          <div class="view-tabs" role="group" aria-label="Task date range"><button class="view-tab active" type="button" data-task-view="all">All</button><button class="view-tab" type="button" data-task-view="day">Today</button><button class="view-tab" type="button" data-task-view="week">Week</button><button class="view-tab" type="button" data-task-view="month">Month</button></div>
+          <div class="board-toolbar"><span class="muted">Board view</span><div class="view-tabs" role="group" aria-label="Task display"><button class="view-tab active" type="button" data-task-display="list">List</button><button class="view-tab" type="button" data-task-display="kanban">Kanban</button></div></div>
+          <div id="taskList" class="task-list"></div>
+          <div id="taskBoard" class="task-board" hidden>
+            <section class="kanban-column" data-column="todo"><header><h2>To do</h2><span id="kanbanTodoCount">0</span></header><div id="kanbanTodo" class="kanban-cards"></div></section>
+            <section class="kanban-column" data-column="inprogress"><header><h2>In progress</h2><span id="kanbanInprogressCount">0</span></header><div id="kanbanInprogress" class="kanban-cards"></div></section>
+            <section class="kanban-column" data-column="done"><header><h2>Done</h2><span id="kanbanDoneCount">0</span></header><div id="kanbanDone" class="kanban-cards"></div></section>
+          </div>
+        </article>
+      </section>
+
+      <section class="view-panel" id="view-notes" aria-labelledby="notesTitle" hidden>
+        <div class="page-heading"><div><p class="eyebrow">Keep useful thoughts close</p><h1 id="notesTitle">Notes</h1><p class="muted">Notes save automatically as you type.</p></div><button class="button button-primary" type="button" data-action="new-note">＋ New note</button></div>
+        <div class="notes-layout">
+          <article class="panel notes-list-panel">
+            <div class="toolbar notes-toolbar"><label class="search-field"><span aria-hidden="true">⌕</span><input id="noteSearch" type="search" placeholder="Search notes" aria-label="Search notes"></label><select id="noteCategoryFilter" aria-label="Filter notes by category"><option value="all">All categories</option></select></div>
+            <div id="noteList" class="note-list"></div>
+          </article>
+          <article class="panel note-editor" id="noteEditor">
+            <div id="noteEmpty" class="empty-state"><span class="empty-icon">▤</span><h2>Your notes, your space</h2><p>Select a note or create one to get started.</p><button class="button button-secondary" type="button" data-action="new-note">Create a note</button></div>
+            <form id="noteForm" hidden>
+              <div class="note-editor-top"><input id="noteTitleInput" class="note-title-input" maxlength="120" placeholder="Note title" aria-label="Note title"><button class="icon-button danger-quiet" type="button" data-action="delete-note" aria-label="Delete note" title="Delete note">⌫</button></div>
+              <div class="toolbar note-tools"><select id="noteCategoryInput" aria-label="Note category"><option>Personal</option><option>Study</option><option>Ideas</option><option>Work</option></select><button class="format-button" type="button" data-format="bold" title="Bold selection"><strong>B</strong></button><button class="format-button" type="button" data-format="italic" title="Italic selection"><em>I</em></button><button class="format-button" type="button" data-format="list" title="Add list marker">• List</button><button class="format-button pin-button" id="notePinButton" type="button" data-action="toggle-pin">☆ Pin</button></div>
+              <textarea id="noteContentInput" class="note-content-input" maxlength="20000" placeholder="Start writing..."></textarea>
+              <div class="note-footer"><span id="noteSaveStatus" role="status">Saved on this device</span><span id="noteTimestamp"></span></div>
+            </form>
+          </article>
+        </div>
+      </section>
+
+      <section class="view-panel" id="view-docs" aria-labelledby="docsTitle" hidden>
+        <div class="page-heading"><div><p class="eyebrow">Private files on this device</p><h1 id="docsTitle">Docs</h1><p class="muted">Files stay in this browser’s IndexedDB. They are never executed.</p></div><div class="docs-heading-actions"><button class="button button-secondary" type="button" data-action="new-doc-folder">＋ Folder</button><button class="button button-primary" type="button" data-action="choose-docs">＋ Upload files</button></div></div>
+        <input id="docFileInput" type="file" accept=".pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx,application/pdf,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple hidden>
+        <div id="docDropzone" class="doc-dropzone" tabindex="0" role="group" aria-label="Choose or drop files to upload"><span class="drop-icon" aria-hidden="true">⇧</span><div class="doc-drop-copy"><strong>Drop files here or browse</strong><small>PDF, DOC/DOCX, TXT, XLS/XLSX, PPT/PPTX · up to 20 MiB per file</small></div><button class="button button-secondary button-small" type="button" data-action="choose-docs">Browse files</button></div>
+        <article class="panel docs-panel">
+          <div class="docs-toolbar">
+            <label class="search-field"><span aria-hidden="true">⌕</span><input id="docSearch" type="search" placeholder="Search files" aria-label="Search files"></label>
+            <select id="docFolderFilter" aria-label="Filter by folder"><option value="all">All folders</option></select>
+            <div class="view-tabs docs-layout-toggle" role="group" aria-label="Document layout"><button class="view-tab active" type="button" data-doc-layout="grid" aria-label="Grid view">▦</button><button class="view-tab" type="button" data-doc-layout="list" aria-label="List view">☷</button></div>
+          </div>
+          <p id="docStatus" class="doc-status" role="status">Loading local documents…</p>
+          <div id="docList" class="docs-grid"></div>
+        </article>
+        <p class="docs-privacy">Only the listed file types are accepted. Each file is limited to 20 MiB (20,971,520 bytes). Files are stored as data, not opened as executable content. PDF preview uses the browser’s built-in PDF viewer; TXT preview is displayed as escaped text.</p>
+      </section>
+
+      <section class="view-panel" id="view-study" aria-labelledby="studyTitle" hidden>
+        <div class="page-heading"><div><p class="eyebrow">Protect your focus</p><h1 id="studyTitle">Study room</h1><p class="muted">Small, consistent sessions build momentum.</p></div><div class="streak-chip">⚑ <strong id="studyStreak">0</strong> day streak</div></div>
+        <div class="study-grid">
+          <article class="panel timer-panel">
+            <div class="timer-mode" role="group" aria-label="Study timer mode"><button class="view-tab active" type="button" data-timer-mode="pomodoro" aria-pressed="true">Pomodoro · 25 / 5</button><button class="view-tab" type="button" data-timer-mode="custom" aria-pressed="false">Custom</button><button class="view-tab" type="button" data-timer-mode="stopwatch" aria-pressed="false">Stopwatch</button></div>
+            <div class="timer-ring" id="timerRing"><span id="timerDisplay" aria-live="off">25:00</span><small id="timerState">Ready to focus</small></div>
+            <div class="timer-controls"><button class="button button-primary" id="timerStartButton" type="button" data-action="timer-start">Start focus</button><button class="button button-secondary" type="button" data-action="timer-reset">Reset</button><button class="button button-secondary" id="timerFinishButton" type="button" data-action="timer-finish" hidden>Finish &amp; save</button></div>
+            <div class="timer-options"><label>Subject<input id="studySubject" maxlength="60" placeholder="e.g. Mathematics"></label><label id="customDurationWrap" hidden>Session length (minutes)<input id="customDuration" type="number" min="1" max="180" value="45"></label></div>
+            <p class="muted timer-hint">A session is recorded when the focus timer finishes.</p>
+          </article>
+          <article class="panel study-progress-panel">
+            <div class="panel-heading"><div><h2>Today's progress</h2><p class="muted">Your personal study goal</p></div><span id="studyGoalLabel" class="chart-badge">0 / 60 min</span></div>
+            <div class="progress-track"><span id="studyGoalBar"></span></div>
+            <div class="goal-controls"><label>Daily goal <span><input id="dailyGoalInput" type="number" min="5" max="1440" step="5"> min</span></label></div>
+            <div class="panel-heading subject-heading"><div><h2>Subject progress</h2><p class="muted">Focus time this week</p></div></div>
+            <div id="subjectProgress" class="subject-progress"></div>
+          </article>
+          <article class="panel study-report-panel">
+            <div class="panel-heading"><div><h2>Weekly report</h2><p class="muted">Minutes studied each day</p></div></div>
+            <canvas id="studyReportChart" class="chart-canvas" height="190" aria-label="Weekly study report"></canvas>
+            <div class="report-summary"><span>This week<strong id="weekStudyTotal">0 min</strong></span><span>Sessions<strong id="weekSessionCount">0</strong></span><span>Daily average<strong id="weekStudyAverage">0 min</strong></span></div>
+          </article>
+          <article class="panel study-history-panel">
+            <div class="panel-heading"><div><h2>Recent sessions</h2><p class="muted">Completed focus timers and stopwatches</p></div><span id="todaySessionCount" class="chart-badge">0 today</span></div>
+            <div id="studyHistory" class="study-history"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="view-panel" id="view-calendar" aria-labelledby="calendarTitle" hidden>
+        <div class="page-heading"><div><p class="eyebrow">Make room for what matters</p><h1 id="calendarTitle">Calendar</h1><p class="muted">Tasks with due dates and your personal events.</p></div><button class="button button-primary" type="button" data-action="new-event">＋ Add event</button></div>
+        <article class="panel calendar-panel">
+          <div class="calendar-toolbar"><div class="calendar-navigation"><button class="icon-button" type="button" data-action="calendar-prev" aria-label="Previous period">‹</button><h2 id="calendarPeriodLabel"></h2><button class="icon-button" type="button" data-action="calendar-next" aria-label="Next period">›</button><button class="button button-secondary button-small" type="button" data-action="calendar-today">Today</button></div><div class="view-tabs"><button class="view-tab" type="button" data-calendar-view="day">Day</button><button class="view-tab active" type="button" data-calendar-view="week">Week</button><button class="view-tab" type="button" data-calendar-view="month">Month</button></div></div>
+          <div class="calendar-grid" id="calendarGrid"></div>
+          <div class="calendar-notice"><span>●</span> Tasks and events on this device are shown here. <button class="text-button" type="button" data-action="enable-notifications">Enable reminders</button></div>
+        </article>
+        <article class="panel selected-day-panel"><div class="panel-heading"><div><h2 id="selectedDayTitle">Selected day</h2><p class="muted">Scheduled tasks and events</p></div><button class="button button-secondary button-small" type="button" data-action="calendar-add-task">＋ Task</button></div><div id="selectedDayItems" class="compact-list"></div></article>
+      </section>
+
+      <footer class="main-footer"><span>Daymark stores your information locally on this device.</span><button class="text-button" type="button" data-action="export-data">Export data</button></footer>
+    </main>
+  </div>
+
+  <dialog id="taskDialog" class="app-dialog">
+    <form id="taskForm" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">Make it actionable</p><h2 id="taskDialogTitle">New task</h2></div><button class="icon-button" type="button" data-action="close-dialog" aria-label="Close">×</button></div>
+      <input id="taskIdInput" type="hidden">
+      <label>Task name<input id="taskTitleInput" maxlength="160" required placeholder="What needs to get done?"></label>
+      <div class="form-grid"><label>Priority<select id="taskPriorityInput"><option>Med</option><option>High</option><option>Low</option></select></label><label>Category<input id="taskCategoryInput" maxlength="40" placeholder="Personal"></label><label>Category color<input id="taskCategoryColorInput" type="color" value="#6d5ce8"></label></div>
+      <div class="form-grid"><label>Due date<input id="taskDueInput" type="date"></label><label>Reminder<input id="taskReminderInput" type="datetime-local"></label></div>
+      <label>Task notes<textarea id="taskNotesInput" maxlength="2000" rows="3" placeholder="Optional details"></textarea></label>
+      <div class="form-grid"><label>Repeat<select id="taskRecurrenceInput"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label><label>Subtasks<textarea id="taskSubtasksInput" maxlength="2000" rows="3" placeholder="One subtask per line"></textarea></label></div>
+      <p class="form-help">Reminders are shown by this browser while the app is open. They are not push notifications.</p>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-action="close-dialog">Cancel</button><button class="button button-primary" type="submit">Save task</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="eventDialog" class="app-dialog">
+    <form id="eventForm" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">Add to your schedule</p><h2 id="eventDialogTitle">New event</h2></div><button class="icon-button" type="button" data-action="close-dialog" aria-label="Close">×</button></div>
+      <input id="eventIdInput" type="hidden">
+      <label>Event name<input id="eventTitleInput" maxlength="120" required placeholder="What is happening?"></label>
+      <div class="form-grid"><label>Start<input id="eventStartInput" type="datetime-local" required></label><label>End<input id="eventEndInput" type="datetime-local"></label></div>
+      <label>Category<input id="eventCategoryInput" maxlength="40" placeholder="Personal"></label>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-action="close-dialog">Cancel</button><button class="button button-primary" type="submit">Save event</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="app-dialog">
+    <form id="settingsForm" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">Your dashboard</p><h2>Preferences</h2></div><button class="icon-button" type="button" data-action="close-dialog" aria-label="Close">×</button></div>
+      <label>Your name<input id="profileNameInput" maxlength="60" placeholder="What should we call you?"></label>
+      <label>Accent color<input id="accentInput" type="color" value="#6d5ce8"></label>
+      <label>Appearance<select id="themeModeInput"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <div class="settings-data"><h3>Your data</h3><p>Export a JSON backup or import a previously exported Daymark backup.</p><div class="settings-actions"><button class="button button-secondary" type="button" data-action="export-data">Export JSON</button><button class="button button-secondary" type="button" data-action="import-data">Import JSON</button><input id="importFileInput" type="file" accept="application/json,.json" hidden></div></div>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-action="close-dialog">Cancel</button><button class="button button-primary" type="submit">Save preferences</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="documentPreviewDialog" class="app-dialog document-preview-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">Local preview</p><h2 id="documentPreviewTitle">Document</h2></div><button class="icon-button" type="button" data-action="close-dialog" aria-label="Close preview">×</button></div>
+    <p id="documentPreviewStatus" class="muted"></p>
+    <pre id="documentTextPreview" hidden></pre>
+    <iframe id="documentPdfPreview" title="PDF preview" hidden></iframe>
+  </dialog>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+  <div class="update-banner" id="updateBanner" hidden><span>A new version is ready.</span><button class="button button-primary button-small" type="button" data-action="apply-update">Update now</button><button class="icon-button" type="button" data-action="dismiss-update" aria-label="Dismiss update">×</button></div>
+</body>
+</html>
